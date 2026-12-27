@@ -10,7 +10,7 @@ def one(k):
 def one_(k):
     t = time.time(); d = SRC[k](); P = {s: m for s, m in d['parts'].items() if m is not None}; ms = list(P.values())
     for s, m in P.items():
-        if s not in ('leaf', 'petal', 'shade', 'sheer', 'glass', 'breast', 'brick', 'paper', 'art', 'mirror', 'trim'): outward(m)
+        if s not in ('leaf', 'petal', 'shade', 'sheer', 'glass', 'breast', 'brick', 'paper', 'art', 'mirror', 'trim', 'aswall', 'aswalls', 'sash', 'dark', 'cloth_', 'tile', 'mulch') and not (k in ROOM): outward(m)
     for m in ms: m.N = normals(m, .75)
     ao = shade([m for m in ms], floor=k not in WALL and k not in ROOM, far=.25 if k in ROOM else .55, rays=48 if sum(len(m.P) for m in ms) > 25000 else 72); out = {s: dict(P=m.P, N=m.N, U=m.U, C=m.C, F=m.F, A=np.ones(len(a)) if s in ('paper', 'art', 'glass', 'mirror', 'flame', 'bulb') else a) for (s, m), a in zip(P.items(), ao)}; d['parts'] = out; pickle.dump(d, open(f'{CACHE}/{k}.pkl', 'wb')); return k, sum(len(m.F) for m in ms), sum(len(m.P) for m in ms), round(time.time() - t, 1)
 def pack():
@@ -20,7 +20,7 @@ def pack():
         o = len(buf); buf.extend(a.tobytes()); return o
     for k in ALL:
         d = pickle.load(open(f'{CACHE}/{k}.pkl', 'rb')); e = {'box': [[round(float(v), 3) for v in b] for b in d.get('box', [])], 'parts': {}}
-        for q in ('top', 'lamp', 'size', 'dim', 'open', 'doors', 'solid'): 
+        for q in ('top', 'lamp', 'size', 'dim', 'open', 'doors', 'solid', 'hang'): 
             if q in d: e[q] = d[q]
         allP = np.concatenate([p['P'] for p in d['parts'].values()]); e['lo'] = allP.min(0).round(4).tolist(); e['hi'] = allP.max(0).round(4).tolist()
         for s, p in d['parts'].items():
