@@ -1,0 +1,6 @@
+// Progress: on the device now, and on the player's account once sign-in is switched on (game-accounts/firebase-config.js).
+import { createGameAccounts } from '../game-accounts/game-accounts.js'; import { firebaseConfig } from '../game-accounts/firebase-config.js'; import { SAVE_ID, TITLE } from './title.js';
+const fresh = () => ({ v: 1, jobs: {}, own: null, tips: {}, set: { sound: .7, music: .5, gfx: 'auto', turn: 'snap', hand: 'right' } });
+export class Save { async open(onSwap) { this.acc = await createGameAccounts({ gameId: SAVE_ID, gameName: TITLE, firebaseConfig, slots: ['main'], theme: { accent: '#c9686f', accent2: '#24403f' }, describe: s => s ? Object.values(s.jobs || {}).filter(j => j.done).length + ' finished, ' + ((s.own && s.own.things.length) || 0) + ' things in your own room' : '' }); await this.read(); let who = this.acc.user && this.acc.user.uid; this.acc.onChange(async s => { const w = s.user && s.user.uid; if (w !== who) { who = w; await this.read(); onSwap && onSwap() } }); return this }
+  async read() { let m = null; try { m = await this.acc.load('main') } catch (e) { console.warn('save could not be read', e) } const f = fresh(); this.d = m && m.set ? { ...f, ...m, set: { ...f.set, ...m.set }, tips: { ...m.tips }, jobs: { ...m.jobs } } : f }
+  put() { try { this.acc.save(this.d, 'main') } catch (e) { console.warn('not saved', e) } } }
