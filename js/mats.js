@@ -95,11 +95,24 @@ const FRAG = LIB + /* glsl */`void main(){vec3 V=normalize(cameraPosition-vW),N=
 #ifdef BOARDS
  {float x=fract((vW.x+3.)/.142),e=min(x,1.-x)*.142;float g=smoothstep(.0,.0045,e);b.x+=(x<.5?-1.:1.)*(1.-smoothstep(.001,.006,e))*.9;A*=.55+.45*g;}
 #endif
+#ifdef SIDE
+ {vec2 q=vU;
+ #if SIDE==1
+ float f=fract(q.y/.165),e=min(f,1.-f)*.165;b.y+=(f<.5?-1.:1.)*(1.-smoothstep(.0008,.005,e))*.9;A*=.42+.58*smoothstep(0.,.003,e);
+ #elif SIDE==2
+ float f=fract(q.x/.052),e=min(f,1.-f)*.052;b.x+=(f<.5?-1.:1.)*(1.-smoothstep(.0008,.0045,e))*.85;A*=.55+.45*smoothstep(0.,.0028,e);
+ #elif SIDE==3
+ float f=(fract(q.x/.40)-.5)*.40,e=abs(f);b.x+=sign(f)*smoothstep(.019,.021,e)*(1.-smoothstep(.0235,.0255,e))*1.1;A*=1.-.30*step(.0245,e)*exp(-(e-.0245)/.010);
+ #else
+ float f=fract(q.y/.118);b.y+=-.10-.9*(1.-smoothstep(.0,.03,f));A*=1.-.55*smoothstep(.90,1.,f);
+ #endif
+ }
+#endif
 #ifdef WALL
  if(uWipe.w<9.){float d=distance(vW,uWipe.xyz)+sin(vW.x*9.+vW.y*7.)*.05+sin(vW.z*11.-vW.y*13.)*.04;float k=smoothstep(uWipe.w,uWipe.w-.16,d);A=mix(mix(w0,w1,sh),A,k);}
 #endif
  float ro=uS.y,me=uS.w;
-#if defined(MAP)||defined(FOLDS)||defined(BOARDS)
+#if defined(MAP)||defined(FOLDS)||defined(BOARDS)||defined(SIDE)
  {float fade=smoothstep(9.,2.5,length(cameraPosition-vW));N=normalize(tbn(N,vW,vU)*vec3(-b*(.35+.65*fade)*-1.,1.));}
 #endif
  float ao=vA,nv=clamp(dot(N,V),.02,1.);vec3 P=vW;
@@ -158,7 +171,7 @@ const FRAG = LIB + /* glsl */`void main(){vec3 V=normalize(cameraPosition-vW),N=
 }`;
 const v3 = c => { const q = c && c.isColor ? c : lin(c || '#808080'); return new T.Vector3(q.r, q.g, q.b) };
 // o: map, rep (metres one picture covers), base color or lo/hi pair, bump, rough, shine, metal, fuzz, thin, folds, ...
-export function surface(o) { const d = {}; const U = { ...G }; const def = k => d[k] = ''; if (o.map) { def('MAP'); U.tMap = { value: tex(o.map) } } if (o.breakup) def('BREAKUP'); if (o.folds) def('FOLDS'); if (o.tint) def('TINT'); if (o.two || o.thin) def('TWOSIDED'); if (o.thin) def('THIN'); if (o.wall !== undefined) { def('WALL'); U.uFace = { value: o.wall }; U.uWipe = { value: new T.Vector4(0, 0, 0, 99) }; U.w0 = { value: v3('#000') }; U.w1 = { value: v3('#000') } } for (const k of ['boards', 'grout', 'shade', 'flame', 'cane', 'paper', 'sway']) if (o[k]) def(k.toUpperCase()); if (o.mask) { d.MASK = o.maskRep || '1.'; U.tMask = { value: tex(o.mask) }; if (o.mask3) def('MASK3') } if (o.paper) U.tMask = { value: tex(o.paper) }; if (o.cane) U.tMask = { value: tex(o.cane) }; if (o.pic) { def('PIC'); U.tPic = { value: o.pic.isTexture ? o.pic : tex(o.pic, { clamp: true }) } } if (o.rug) { def('RUGPIC'); U.tPic = { value: tex(o.rug, { clamp: true }) } }
+export function surface(o) { const d = {}; const U = { ...G }; const def = k => d[k] = ''; if (o.map) { def('MAP'); U.tMap = { value: tex(o.map) } } if (o.breakup) def('BREAKUP'); if (o.folds) def('FOLDS'); if (o.tint) def('TINT'); if (o.two || o.thin) def('TWOSIDED'); if (o.thin) def('THIN'); if (o.wall !== undefined) { def('WALL'); U.uFace = { value: o.wall }; U.uWipe = { value: new T.Vector4(0, 0, 0, 99) }; U.w0 = { value: v3('#000') }; U.w1 = { value: v3('#000') } } for (const k of ['boards', 'grout', 'shade', 'flame', 'cane', 'paper', 'sway']) if (o[k]) def(k.toUpperCase()); if (o.side) d.SIDE = o.side; if (o.mask) { d.MASK = o.maskRep || '1.'; U.tMask = { value: tex(o.mask) }; if (o.mask3) def('MASK3') } if (o.paper) U.tMask = { value: tex(o.paper) }; if (o.cane) U.tMask = { value: tex(o.cane) }; if (o.pic) { def('PIC'); U.tPic = { value: o.pic.isTexture ? o.pic : tex(o.pic, { clamp: true }) } } if (o.rug) { def('RUGPIC'); U.tPic = { value: tex(o.rug, { clamp: true }) } }
   U.uFold = G.uFold; for (const k of ['c0', 'c1', 'c2', 'c3', 'c4']) U[k] = { value: v3('#000') }; U.uRep = { value: new T.Vector2(1, 1) }; U.uS = { value: new T.Vector4(o.bump ?? 1, o.rough ?? .8, o.shine ?? 1, o.metal ?? 0) }; U.uQ = { value: new T.Vector4(o.fuzz ?? 0, o.thin ?? 0, o.folds ?? 0, o.alpha ?? 1) }; U.uGlow = { value: new T.Vector4(0, 0, 0, 0) }; U.uHi = { value: 0 };
   const m = new T.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: U, defines: d, side: o.two || o.thin ? T.DoubleSide : T.FrontSide, transparent: !!o.clear, depthWrite: !o.clear }); m.extensions = {}; m.o = o; recolor(m, o); return m }
 export function recolor(m, o) { const U = m.uniforms; if (o.rep) { const r = Array.isArray(o.rep) ? o.rep : [o.rep, o.rep]; U.uRep.value.set(1 / r[0], 1 / r[1]) } if (o.lo) { U.c0.value.copy(v3(o.lo)); U.c1.value.copy(v3(o.hi)) } else if (o.hi) U.c1.value.copy(v3(o.hi)); else if (o.base) { const b = v3(o.base); U.c0.value.set(0, 0, 0); U.c1.value.copy(b).multiplyScalar(2) } ['c2', 'c3', 'c4'].forEach(k => { if (o[k]) U[k].value.copy(v3(o[k])) }) }

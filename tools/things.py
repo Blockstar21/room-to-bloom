@@ -382,3 +382,17 @@ def do_logbasket():
 def do_easel(): return do_ladder()
 for k in ('bust', 'easel', 'vtable'): globals().pop('do_' + k)
 NOFLOOR = ['chandelier', 'lanternpend', 'domepend', 'globepend', 'flush', 'drumpend', 'fan', 'swing', 'wreath', 'wallclock', 'plateswall', 'basketswall', 'longshelf', 'cubeshelf', 'pegrail', 'coats', 'towelbar', 'towelring', 'tproll', 'robehook', 'sconce_bar', 'sconce_swing', 'sconce_lantern', 'picturelight', 'gal_sq', 'gal_land', 'gal_port', 'gal_mini', 'gal_big', 'mir_arch', 'mir_rect', 'mir_wide', 'mir_tall']
+
+PACKS = {
+ 'beds': 'bed_uphol bed_spindle bed_poster nightstand nightround bench',
+ 'storage': 'dresser tallboy desk wardrobe etagere lowshelf hutch hallbench',
+ 'tables': 'dtable dtrestle dround chair_spindle chair_uphol chair_cane stool_wood stool_back',
+ 'outdoor': 'adirondack rocker swing patiosofa patiochair bistrotable bistrochair gardenbench umbrella birdbath wcan lanternbig planter boxwood',
+ 'lights': 'chandelier lanternpend domepend globepend flush drumpend fan sconce_bar sconce_swing sconce_lantern picturelight lamp_mini lamp_ginger lamp_arc',
+ 'flowers': 'tulips peonies daisies roses lavender budvase topiary snakeplant pothos succulent orchid wreath',
+ 'cook': 'plates bowls mug mugs teacup glasses wine pitcher teapot canisters crock boards kettle lemons cakestand sprinkle olive_oil dishtowel placeset runner',
+ 'wash': 'soap towels cup cotton bathsalts perfume tissue towelbar towelring tproll robehook bathmat teakstool jeweldish hamper laundrybasket bin stepstool',
+ 'decor': 'tray traymarble tapers pillar jarcandle photo photowide bookrow bookone bookopen magazines boxes beads shell coral mantelclock alarm radio globe urnbig vasetall vaseround blankets basketlow',
+ 'walls': 'gal_sq gal_land gal_port gal_mini gal_big mir_arch mir_rect mir_wide mir_tall wallclock plateswall basketswall longshelf cubeshelf pegrail coats ladder',
+ 'soft': 'rug_runner rug_xl mat floorpillow pouf umbstand shoes firescreen logbasket'}
+PACKS = {k: v.split() for k, v in PACKS.items()}
