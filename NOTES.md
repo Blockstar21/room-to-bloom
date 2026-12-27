@@ -2,6 +2,9 @@
 
 **Save id: `room-to-bloom`. It never changes.** It is in `js/title.js` (`SAVE_ID`). Progress lives under it on the device, and later on the player's account.
 
+## Where it lives
+- Repo: Blockstar21/room-to-bloom, private. Every update is pushed to main.
+
 ## What is in this version (1.0)
 - First client: Marian Whitlock and the beach cottage. Brief, design, reveal by day and evening, five petal result, before and after slider, keep adjusting or finish.
 - Own room: the garden studio, no client, no budget.
