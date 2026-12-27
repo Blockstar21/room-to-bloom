@@ -28,7 +28,7 @@ export const OUT = /* glsl */`uniform vec3 uExp;uniform float uOut;
 vec3 film(vec3 c){float s=.8-.04,x=min(c.r,min(c.g,c.b)),o=x<.08?x-6.25*x*x:.04;c-=o;float p=max(c.r,max(c.g,c.b));if(p<s)return c;float d=1.-s,n=1.-d*d/(p+d-s);c*=n/p;float g=1.-1./(.15*(p-n)+1.);return mix(c,vec3(n),g);}
 vec4 finish(vec3 c,float a){if(uOut<.5)return vec4(min(c,vec3(60.)),a);c=film(max(c,0.)*uExp);c=mix(c*12.92,1.055*pow(max(c,vec3(1e-5)),vec3(.41666))-.055,step(.0031308,c));return vec4(c,a);}
 `;
-const FRAG = FACE_GLSL + /* glsl */`
+export const LIB = FACE_GLSL + /* glsl */`
 precision highp sampler2D;
 #include <common>
 ${OUT}
@@ -50,8 +50,8 @@ float sunlit(vec3 p,vec3 n){vec4 q=uSunM*vec4(p+n*.012,1.);if(q.x<0.||q.x>1.||q.
 vec3 envAt(vec3 p,vec3 r,float ro){vec3 lo=vec3(-.5*uDim.x,0.,-.5*uDim.z),hi=vec3(.5*uDim.x,uDim.y,.5*uDim.z);r=mix(r,vec3(1e-5),lessThan(abs(r),vec3(1e-5)));vec3 t=(mix(lo,hi,step(0.,r))-p)/r;float m=max(min(t.x,min(t.y,t.z)),0.);vec3 q=p+r*m-uEnvP;return textureLod(tEnv,q,ro*6.2).rgb;}
 vec2 envB(float ro,float nv){vec4 r=ro*vec4(-1.,-.0275,-.572,.022)+vec4(1.,.0425,1.04,-.04);float a=min(r.x*r.x,exp2(-9.28*nv))*r.x+r.y;return vec2(-1.04,1.04)*a+r.zw;}
 mat3 tbn(vec3 N,vec3 p,vec2 u){vec3 a=dFdx(p),b=dFdy(p);vec2 s=dFdx(u),t=dFdy(u);vec3 x=cross(b,N),y=cross(N,a),Q=x*s.x+y*t.x,B=x*s.y+y*t.y;float m=inversesqrt(max(max(dot(Q,Q),dot(B,B)),1e-20));return mat3(Q*m,B*m,N);}
-float spec(vec3 N,vec3 V,vec3 l,float ro){vec3 h=normalize(V+l);float a=ro*ro,a2=a*a,n=max(dot(N,h),0.),d=n*n*(a2-1.)+1.;return a2/(d*d)*.25/max(.08,max(dot(N,l),dot(N,V)));}
-void main(){vec3 V=normalize(cameraPosition-vW),N=normalize(vN);
+float spec(vec3 N,vec3 V,vec3 l,float ro){vec3 h=normalize(V+l);float a=ro*ro,a2=a*a,n=max(dot(N,h),0.),d=n*n*(a2-1.)+1.;return a2/(d*d)*.25/max(.08,max(dot(N,l),dot(N,V)));}`;
+const FRAG = LIB + /* glsl */`void main(){vec3 V=normalize(cameraPosition-vW),N=normalize(vN);
 #ifdef TWOSIDED
  if(!gl_FrontFacing)N=-N;
 #endif

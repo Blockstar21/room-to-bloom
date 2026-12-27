@@ -96,8 +96,9 @@ def grid(nx, ny, w=1, h=1): # a flat sheet, x across, y up
     x, y = np.meshgrid(np.linspace(-w / 2, w / 2, nx), np.linspace(0, h, ny)); return M(np.stack([x, y, x * 0], -1).reshape(-1, 3), quads(ny, nx)[:, ::-1], np.stack([x, y], -1).reshape(-1, 2)).flip()
 # ---- cloth: springs that remember their length, air inside, weight, and things in the way
 def edges(F): e = np.sort(np.concatenate([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]]), 1); return np.unique(e, axis=0)
-def cloth(P, F, rest=None, air=0., grav=0., it=300, hit=None, pin=None, stiff=1., damp=.88, bendk=.12, wrinkle=0., seed=0, hold=None, sub=5, vol=None):
+def cloth(P, F, rest=None, air=0., grav=0., it=300, hit=None, pin=None, stiff=1., damp=.88, bendk=.12, wrinkle=0., seed=0, hold=None, sub=5, vol=None, slackv=1.):
     P = P.copy(); E = edges(F); L = np.linalg.norm((rest if rest is not None else P)[E[:, 0]] - (rest if rest is not None else P)[E[:, 1]], axis=1); n = len(P)
+    L = L * slackv
     # bending: points opposite each other over an edge
     d = {}; opp = []
     for t in F:
