@@ -5,19 +5,19 @@
 ## Where it lives
 - Repo: Blockstar21/room-to-bloom, public, with GitHub Pages from main. Every update is pushed to main.
 
-## What is in this version (1.0)
+## What is in this version (1.1)
 - First client: Marian Whitlock and the beach cottage. Brief, design, reveal by day and evening, five petal result, before and after slider, keep adjusting or finish.
 - Own room: the garden studio, no client, no budget.
 - 24 paints, 20 fabrics, 6 woods, 6 floors, 6 fireplace tiles, 10 rugs, 46 furniture and decor pieces shaped by hand code.
 
 ## Switches
-- `js/title.js`: `LIVE = false` keeps Share hidden until the public address opens for everybody. Turn it on only after the repo is public and Pages is on.
+- `js/title.js`: `LIVE = true` shows Share, which gives out the public address.
 - `game-accounts/firebase-config.js`: still PASTE_HERE, so saves stay on the device. Fill it in to switch on sign-in.
 
 ## Where things are
 - `js/main.js` pages, camera, fingers, keys, controller. `js/ui.js` every button and card, drawn on one canvas (the same canvas is the floating panel in the headset). `js/design.js` placing, turning, samples, undo, bill. `js/judge.js` what Marian notices. `js/jobs.js` her words and wishes. `js/catalog.js` everything in the trays. `js/vr.js` headset.
 - `js/gi.js` bounced daylight and lamplight, worked out live on the graphics chip from simple solid stand-ins. `js/mats.js` the one surface shader. `js/world.js` puts room, things and light together. `js/outside.js` sea and garden.
-- `tools/` makes the assets: `bake_textures.py`, `bake_models.py` (needs `slim.mjs`), `person.py`, `thumbs.mjs`, `icons.mjs`.
+- `tools/` makes the assets: `bake_textures.py`, `bake_models.py` (needs `slim.mjs`), `person.py`, `thumbs.mjs`, `logo.py` (icons, title and share pictures from the logo).
 
 ## Adding a client later
 Add a job to `js/jobs.js`, a start state to `START` in `js/design.js`, and a room in `tools/rooms.py` if it needs a new one. `judge()` takes the job; Marian's taste (soft sea colors, open view) is written in `js/judge.js` and would need to move into the job.
