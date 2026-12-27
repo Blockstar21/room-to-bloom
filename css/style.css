@@ -11,3 +11,6 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #f4efe4; col
 #view, #hud { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none }
 #probe { position: fixed; visibility: hidden; pointer-events: none; padding: var(--st) var(--sr) var(--sb) var(--sl) }
 #oops { position: fixed; inset: auto 24px 24px; margin: 0; padding: 16px 20px; border-radius: 16px; background: #fbf9f4; color: #24403f; box-shadow: 0 6px 26px rgba(28, 44, 42, .26) }
+#find { position: fixed; z-index: 2; border: 0; padding: 0; margin: 0; background: transparent; color: #24403f; font: 500 16px Figtree, system-ui, sans-serif; outline: none; -webkit-appearance: none; appearance: none; -webkit-user-select: text; user-select: text }
+#find[hidden] { display: none }
+#find::placeholder { color: #5f7673; opacity: 1 }

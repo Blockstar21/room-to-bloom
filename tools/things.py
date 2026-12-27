@@ -144,7 +144,7 @@ def bouquet(kind, vase, r, h, seed): # flowers in a vase; petals are pale so any
             m = L_([(.0004, .0045), (.006, .003), (.008, -.001)], 12, 3); m.P = m.P @ np.stack([t1, d, t2]); ce.append(m.move(*(c + d * .002)).tint((.95, .76, .28))); lv += tuft(g, 2, mid, GR[0], GR[1], (.035, .06), .012)
         else:
             for q in range(14): t = q / 13; e = q * 2.4; pt.append(aim(leaf(.014, .009, .2, .2, 2, 1, c0=(.84, .82, .88), c1=(1, .98, 1)), c + d * (t * .075 - .035) + A(np.cos(e), 0, np.sin(e)) * .004, d * .7 + A(np.cos(e), 0, np.sin(e))))
-    P = {'petal': join(pt), 'bark': join(st), **vase}; 
+    P = {'petal': join(pt), 'stem': join(st), **vase}; 
     if lv: P['leaf'] = join(lv)
     if ce: P['center'] = join(ce)
     return {'parts': P, 'box': bx(0, h / 2, 0, r * .8, h / 2, r * .8)}
@@ -154,7 +154,7 @@ def do_peonies(): return bouquet('peony', {'ceramic': vase_(.075, .17, 1)}, .05,
 def do_daisies(): return bouquet('daisy', {'ceramic': do_pitcher()['parts']['ceramic'].scale(.82)}, .045, .18, 63)
 def do_roses(): return bouquet('rose', glassv(.062, .14), .062, .14, 64)
 def do_lavender(): return bouquet('lav', {'ceramic': pot_(.055, .10, 0), 'soil': soil(.048, .085)}, .045, .09, 65)
-def do_budvase(): g = rng(66); q = glassv(.036, .16, 1); c = A(.012, .27, 0); return {'parts': {**q, 'petal': join(rosehead(g, c, (.15, 1, .05), .85)), 'bark': tube([(0, .02, 0), (.004, .15, 0), c], .0022, 5), 'leaf': join(tuft(g, 4, (.008, .20, 0), *GR, (.04, .06), .026))}, 'box': []}
+def do_budvase(): g = rng(66); q = glassv(.036, .16, 1); c = A(.012, .27, 0); return {'parts': {**q, 'petal': join(rosehead(g, c, (.15, 1, .05), .85)), 'stem': tube([(0, .02, 0), (.004, .15, 0), c], .0022, 5), 'leaf': join(tuft(g, 4, (.008, .20, 0), *GR, (.04, .06), .026))}, 'box': []}
 def do_topiary(): g = rng(67); return {'parts': {'leaf': join(ball(g, (0, .36, 0), .095, 420, .024, .017)), 'bark': tube([(0, .09, 0), (.003, .2, 0), (0, .33, 0)], .006, 8), 'ceramic': pot_(.062, .11, 0), 'soil': soil(.054, .094)}, 'box': bx(0, .36, 0, .07, .07, .07)}
 def do_boxwood(): g = rng(68); return {'parts': {'leaf': join(ball(g, (0, .62, 0), .27, 900, .052, .036)), 'bark': tube([(0, .30, 0), (0, .5, 0)], .014, 8), 'ceramic': pot_(.21, .40, 0), 'soil': soil(.185, .345)}, 'box': [[0, .2, 0, .17, .2, .17], [0, .62, 0, .20, .20, .20]]}
 def do_planter(): # flowers spilling out of a big pot
@@ -259,10 +259,8 @@ def do_boxes(): # two lidded boxes
     return {'parts': {'cloth': join(b(.30, .13, .21, 0, 0, 0) + b(.23, .10, .16, .01, .152, 0)), 'metal': join([rbox(.045, .022, .003, .001, 1, 1).move(x, y, z) for x, y, z in ((0, .05, .107), (.01, .185, .082))])}, 'top': [[.01, .262, 0, .06, .04]], 'box': bx(0, .12, 0, .13, .12, .09)}
 def do_beads(): # a garland of wooden beads
     p = smooth([(-.16, .010, .03), (-.10, .010, -.05), (-.01, .010, -.01), (.03, .010, .07), (.11, .010, .05), (.14, .010, -.03), (.07, .010, -.07)], 14); L = arcl(p); n = int(L[-1] / .0195); q = np.stack([np.interp(np.arange(n) * .0195, L, p[:, k]) for k in range(3)], -1); return {'parts': {'wood': join([L_([(.0004, -.0098), (.006, -.0076), (.0098, 0), (.006, .0076), (.0004, .0098)], 14, 3).move(*c) for c in q])}, 'box': []}
-def do_shell(): # a big whelk shell
-    S = []; n = 90
-    for i in range(n): t = i / (n - 1); a = t * 2 * pi * 3.2; r = .052 * t ** 1.5 + .002; c = A(np.cos(a) * r * .9, .105 - .085 * t ** .8, np.sin(a) * r * .9); R_ = .050 * t ** 1.25 + .0015; q = np.linspace(0, 2 * pi, 18, endpoint=False); o = A(np.cos(a), 0, np.sin(a)); S.append(np.stack([c + o * R_ * np.cos(b) * (1.1 + .12 * np.sin(a * 5) * (np.cos(b) > .3)) + A(0, 1, 0) * R_ * np.sin(b) * 1.15 for b in q]))
-    m = loft(np.array(S), cap=False); m = fixout(m); m.P[:, 1] -= m.P[:, 1].min(); return {'parts': {'shell': m}, 'box': []}
+def do_shell(): # a big whelk shell: one tube that widens as it winds down round its axis
+    t = np.linspace(0, 1, 150); R = .0030 + .052 * t ** 2.1; a = t * 2 * pi * 4.6; y = .150 - .118 * t ** 1.15; P = np.stack([np.cos(a) * R * .62, y, np.sin(a) * R * .62], -1); r = lambda q: .0030 + .043 * q ** 2.0; m = tube(P, r, 26, raw=True); g = m.P; w = 1 + .035 * np.sin(np.arctan2(g[:, 2], g[:, 0]) * 22); m.P = np.stack([g[:, 0] * w, g[:, 1], g[:, 2] * w], -1); m = m.rot('z', pi / 2 - .22); lo = m.P.min(0); m.P = m.P - A((m.P[:, 0].max() + lo[0]) / 2, lo[1], 0); return {'parts': {'shell': m}, 'box': bx(0, .04, 0, .07, .04, .045)}
 def do_coral(): 
     g = rng(35); T = []
     def br(p, d, L, r, k):

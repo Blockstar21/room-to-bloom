@@ -15,7 +15,7 @@ def open_faces(k): # wide flat faces keep their full light; only their edges sta
     n = f'{B.CACHE}/{k}.pkl'; d = pickle.load(open(n, 'rb')); hit = False
     for s_, p in d['parts'].items():
         if s_ not in FLAT: continue
-        a, b, c = (p['P'][p['F'][:, i]] for i in range(3)); ar = np.linalg.norm(np.cross(b - a, c - a), axis=1) / 2; q = np.zeros(len(p['P']), bool); q[p['F'][ar > .0010].ravel()] = True; lo = .92; A = np.where(q, np.maximum(p['A'], lo), p['A'])
+        a, b, c = (p['P'][p['F'][:, i]] for i in range(3)); cr = np.cross(b - a, c - a); ar = np.linalg.norm(cr, axis=1) / 2; fn = cr / (ar[:, None] * 2 + 1e-12); even = np.stack([(p['N'][p['F'][:, i]] * fn).sum(1) for i in range(3)], 1).min(1) > .992; q = np.zeros(len(p['P']), bool); q[p['F'][(ar > (.0003 if s_ in ('front', 'wood', 'trim') and k.split('_')[0] in H.R else .0010)) & (even if s_ in ('ceramic', 'skin', 'enamel') else True)].ravel()] = True; lo = .92; A = np.where(q, np.maximum(p['A'], lo), p['A'])
         if s_ == 'sash': A = np.maximum(A, .62)
         if (A != p['A']).any(): p['A'] = A; hit = True
     if hit: pickle.dump(d, open(n, 'wb'))
