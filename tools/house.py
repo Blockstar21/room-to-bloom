@@ -415,17 +415,17 @@ def garden():
             elif k == 'cottage': kinds = ['rose', 'lav', 'ball', 'daisy', 'lav'][j % 5]
             else: kinds = ['grass', 'grass', 'lav'][j % 3]
             if kinds == 'ball':
-                r = g.uniform(.20, .27); n_ = 230
+                r = g.uniform(.20, .27); n_ = 150
                 for i in range(n_): q = 1 - 2 * (i + .5) / n_; a = i * 2.39996; dd = A(np.sqrt(1 - q * q) * np.cos(a), q, np.sqrt(1 - q * q) * np.sin(a)); f = g.uniform(.75, 1.15); 
                 for i in range(n_):
                     q = 1 - 2 * (i + .5) / n_; a = i * 2.39996; dd = A(np.sqrt(1 - q * q) * np.cos(a), q, np.sqrt(1 - q * q) * np.sin(a)); f = g.uniform(.7, 1.15); 
                     if dd[1] < -.75: continue
-                    t1 = np.cross(dd, g.normal(size=3)); t1 /= np.linalg.norm(t1); lv.append(aim2(leaf(.075, .050, .3, .1, 2, 1, c0=(.17 * f, .28 * f, .12 * f), c1=(.27 * f, .41 * f, .17 * f)), A(x, r * .92, z) + dd * r * g.uniform(.82, 1.0), t1 + dd * .5, dd))
+                    t1 = np.cross(dd, g.normal(size=3)); t1 /= np.linalg.norm(t1); lv.append(aim2(leaf(.094, .062, .3, .1, 2, 1, c0=(.17 * f, .28 * f, .12 * f), c1=(.27 * f, .41 * f, .17 * f)), A(x, r * .92, z) + dd * r * g.uniform(.82, 1.0), t1 + dd * .5, dd))
             elif kinds == 'grass':
-                for i in range(46): a = g.uniform(0, 6.28); L_ = g.uniform(.45, .85); e = g.uniform(.95, 1.45); f = g.uniform(.8, 1.15); lv.append(aim(leaf(L_, .011, .9, .1, 6, 1, c0=(.34 * f, .42 * f, .20 * f), c1=(.66 * f, .62 * f, .36 * f)), (x + g.normal() * .04, .02, z + g.normal() * .04), A(np.cos(a) * np.cos(e), np.sin(e), np.sin(a) * np.cos(e)), g.uniform(-.4, .4)))
+                for i in range(32): a = g.uniform(0, 6.28); L_ = g.uniform(.45, .85); e = g.uniform(.95, 1.45); f = g.uniform(.8, 1.15); lv.append(aim(leaf(L_, .014, .9, .1, 4, 1, c0=(.34 * f, .42 * f, .20 * f), c1=(.66 * f, .62 * f, .36 * f)), (x + g.normal() * .04, .02, z + g.normal() * .04), A(np.cos(a) * np.cos(e), np.sin(e), np.sin(a) * np.cos(e)), g.uniform(-.4, .4)))
             else:
                 hgt = {'rose': .62, 'lav': .46, 'daisy': .42}[kinds]
-                for i in range(70): a = g.uniform(0, 6.28); r = g.uniform(.03, .20); y = g.uniform(.04, hgt * .75); f = g.uniform(.75, 1.15); c0, c1 = ((.20, .33, .15), (.32, .46, .21)) if kinds != 'lav' else ((.38, .45, .34), (.52, .58, .45)); lv.append(aim(leaf(g.uniform(.05, .09) if kinds != 'lav' else .10, .040 if kinds != 'lav' else .009, .4, .2, 3, 1, c0=tuple(np.array(c0) * f), c1=tuple(np.array(c1) * f)), (x + r * np.cos(a), y, z + r * np.sin(a)), A(np.cos(a), g.uniform(.2, 1.6), np.sin(a)), g.uniform(-1, 1)))
+                for i in range(52): a = g.uniform(0, 6.28); r = g.uniform(.03, .20); y = g.uniform(.04, hgt * .75); f = g.uniform(.75, 1.15); c0, c1 = ((.20, .33, .15), (.32, .46, .21)) if kinds != 'lav' else ((.38, .45, .34), (.52, .58, .45)); lv.append(aim(leaf(g.uniform(.05, .09) if kinds != 'lav' else .10, .040 if kinds != 'lav' else .009, .4, .2, 3, 1, c0=tuple(np.array(c0) * f), c1=tuple(np.array(c1) * f)), (x + r * np.cos(a), y, z + r * np.sin(a)), A(np.cos(a), g.uniform(.2, 1.6), np.sin(a)), g.uniform(-1, 1)))
                 for i in range({'rose': 9, 'lav': 24, 'daisy': 15}[kinds]):
                     a = g.uniform(0, 6.28); r = g.uniform(.02, .22); y = hgt * g.uniform(.75, 1.1); c = A(x + r * np.cos(a), y, z + r * np.sin(a)); st.append(tube([(x + r * .3 * np.cos(a), .02, z + r * .3 * np.sin(a)), (x + r * .7 * np.cos(a), y * .6, z + r * .7 * np.sin(a)), c], .0022, 4, cap=False, n=3))
                     if kinds == 'lav':
