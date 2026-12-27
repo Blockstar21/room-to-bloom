@@ -22,7 +22,7 @@
 - `tools/` makes the assets: `bake_house.py` (house rooms and things, from `house.py` and `things.py`), `bake_more_textures.py`, `thumbs_house.mjs items|fins`, `bake_textures.py`, `bake_models.py` (needs `slim.mjs`), `person.py`, `thumbs.mjs`, `logo.py` (icons, title and share pictures from the logo).
 
 ## Putting out an update
-`index.html` lists every module in an import map with `?v=210`, so a phone never mixes old and new files. On every release raise that number everywhere in `index.html`, and in `js/person.js` when Marian changes. Add new modules to the map.
+`index.html` lists every module in an import map with `?v=210`, so a phone never mixes old and new files. On every release raise that number everywhere in `index.html` and in `js/geo.js` (the shapes), and in `js/person.js` when Marian changes. Add new modules to the map.
 
 ## Adding a client later
 Add a job to `js/jobs.js`, a start state to `START` in `js/design.js`, and a room in `tools/rooms.py` if it needs a new one. `judge()` takes the job; Marian's taste (soft sea colors, open view) is written in `js/judge.js` and would need to move into the job.
