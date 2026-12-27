@@ -3,6 +3,7 @@ import { T, lin } from './geo.js'; import { FACE_GLSL } from './light.glsl.js';
 const L = new T.TextureLoader(), tx = {}; export const pending = []; let aniso = 4; export const setAniso = n => { aniso = n };
 export function tex(name, o = {}) { const f = name.includes('.') ? name : name + '.jpg'; if (tx[f]) return tx[f]; const t = new T.Texture(); t.wrapS = t.wrapT = o.clamp ? T.ClampToEdgeWrapping : T.RepeatWrapping; t.anisotropy = aniso; t.colorSpace = T.NoColorSpace; t.name = f; pending.push(new Promise(r => { const im = new Image(); im.onload = () => { t.image = im; t.needsUpdate = true; r() }; im.onerror = () => { console.warn('missing picture', f); r() }; im.src = 'assets/' + f })); return tx[f] = t }
 export const G = { // shared by every surface
+  uFill: { value: new T.Vector3() },
   gL: { value: null }, gV: { value: null }, uDim: { value: new T.Vector3(5, 2.6, 5) }, uTS: { value: 128 }, uG: { value: new T.Vector3() }, uLampP: { value: [] }, uLampC: { value: [] }, uNL: { value: 0 }, uSun: { value: new T.Vector3(0, 1, 0) }, uSunC: { value: new T.Vector3() }, tSun: { value: null }, uSunM: { value: new T.Matrix4() }, uSunB: { value: 1.6 }, tEnv: { value: null }, uEnvP: { value: new T.Vector3(0, 1.3, 0) }, uExp: { value: new T.Vector3(1, 1, 1) }, uOut: { value: 1 }, uTime: { value: 0 }, uFold: { value: null }, uLit: { value: 1 }, uSkyA: { value: new T.Vector3() }, uSkyB: { value: new T.Vector3() }, uGnd: { value: new T.Vector3() } };
 const VERT = /* glsl */`
 #include <common>
