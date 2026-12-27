@@ -140,14 +140,16 @@ def do_candles(): # three wax candles in glass, on a tray
 def do_pillow(): m = pillow(.50, .50, 34, seed=3, chop=.02); return {'parts': {'cloth': join([m, rim(m, .5, .5, 34)])}, 'box': []}
 def do_lumbar(): m = pillow(.60, .36, 34, seed=8, full=.17, chop=.006); return {'parts': {'cloth': join([m, rim(m, .6, .36, 34, .0035)])}, 'box': []}
 def do_throw(): # hangs over the arm of the sofa. Laid out for an arm along z whose top is a roll of radius .1 at the origin
-    g = grid(40, 74, .56, 1.12); P = g.P; y = P[:, 1] - .52; P = np.stack([y, .20 + 0 * y + .02 * np.sin(P[:, 0] * 20), P[:, 0]], -1); g.P = P; P[:, 2] *= .93
-    def hit(Q): # the rolled arm, the seat inside and the outside of the arm
-        d = np.hypot(Q[:, 0], Q[:, 1]); n = (d < .106); k = np.where(n, .106 / np.maximum(d, 1e-6), 1); Q[:, 0] *= k; Q[:, 1] *= k; b = (np.abs(Q[:, 0] - .0) < .098) & (Q[:, 1] < 0); Q[:, 0] = np.where(b, np.where(Q[:, 0] > 0, .098, -.098), Q[:, 0]); s = (Q[:, 0] < -.09) & (Q[:, 1] < -.062); Q[:, 1] = np.where(s, -.062, Q[:, 1]); return Q
-    Q = cloth(P, g.F, grav=.0011, it=210, hit=hit, wrinkle=.0022, seed=5, bendk=.05, damp=.9, sub=5); g.P = Q; N = normals(g); a = g.copy(); b = g.copy().flip(); b.P = b.P - 0; a.P = a.P + N * (.006 if N[len(N) // 2, 1] > 0 else -.006); fr = []; n = 40
-    for row, sg in ((0, 1), (73, 1)):
-        E = (a.P[row * n:(row + 1) * n] + b.P[row * n:(row + 1) * n]) / 2; r_ = rng(row)
-        for i in range(39):
-            for q in (0, .5): p = E[i] * (1 - q) + E[i + 1] * q; flat = row == 73 and p[1] > -.08; d = (A(-1, -.02, 0) if E[0][0] < -.1 else A(1, 0, 0)) if (p[1] > -.075 and p[0] < -.12) else A(0, -1, 0); j = r_.normal(size=3) * .006; fr.append(tube([p, p + d * .03 + j, p + d * .06 + j * 2.2], .0017, 4, cap=False, n=3))
+    nw, nl, r = 44, 90, .108; path = [[-.40, -.040], [-.25, -.040], [-.165, -.040], [-.120, -.022], [-.110, .005]] + [[-r * np.cos(a), r * np.sin(a)] for a in np.linspace(.12, pi - .12, 12)] + [[.112, -.02], [.116, -.12], [.120, -.24], [.123, -.36], [.125, -.44]]; path = smooth(np.array(path, float), 6); d = np.r_[0, np.cumsum(np.linalg.norm(np.diff(path, axis=0), axis=1))]; t = np.linspace(0, d[-1], nl); C = np.stack([np.interp(t, d, path[:, 0]), np.interp(t, d, path[:, 1])], -1); T_ = np.gradient(C, axis=0); T_ /= np.linalg.norm(T_, axis=1, keepdims=True); Nn = np.stack([-T_[:, 1], T_[:, 0]], -1); u = np.linspace(-1, 1, nw); P = []
+    for i in range(nl):
+        k = i / (nl - 1); fre = max(ss(.18, 0, k), ss(.58, 1, k)); fold = .5 + .5 * np.sin(u * 8.2 + .9 * np.sin(k * 3.1) + 1.1) + .35 * np.sin(u * 17 + 2 * k); amp = .005 + .020 * fre; w = .235 * (1 - .10 * ss(.35, 1, k) + .06 * ss(.25, 0, k)); o = amp * fold + .003; z = u * w + .012 * np.sin(k * 5) + .10 * (k - .5) * .35; P.append(np.stack([C[i, 0] + Nn[i, 0] * o, C[i, 1] + Nn[i, 1] * o + .012 * fre * u * np.sin(k * 2), z], -1))
+    P = np.array(P); g = M(P.reshape(-1, 3), quads(nl, nw), np.stack([np.tile(u * .27, nl), np.repeat(t, nw)], -1)); N = normals(g); sg = 1 if N[(nl // 2) * nw + nw // 2, 1] > 0 else -1
+    if sg < 0: g = g.flip(); N = normals(g)
+    a = g.copy(); b = g.copy().flip(); a.P = a.P + N * .005; fr = []
+    for row in (0, nl - 1):
+        E = (a.P[row * nw:(row + 1) * nw] + b.P[row * nw:(row + 1) * nw]) / 2; r_ = rng(row)
+        for i in range(nw - 1):
+            for q in (0, .5): p = E[i] * (1 - q) + E[i + 1] * q; d_ = A(-1, 0, 0) if row == 0 else A(0, -1, 0); j = r_.normal(size=3) * .004; j[1] = abs(j[1]) if row == 0 else j[1]; fr.append(tube([p, p + d_ * .03 + j, p + d_ * .06 + j * 2.2], .0017, 4, cap=False, n=3))
     return {'parts': {'throw': join([a, b] + fr)}, 'box': []}
 def curtain(w=1.0, h=2.3, closed=False, seed=1): # hangs from y 0 down, centred on x 0, gathered to width w
     nx, ny = 150, 26; g = rng(seed); n = 7; u = np.linspace(0, 1, nx); v = np.linspace(0, 1, ny); wob = np.cumsum(g.uniform(.7, 1.3, n * 2 + 1)); wob = (wob - wob[0]) / (wob[-1] - wob[0]); ph = np.interp(u, wob, np.arange(n * 2 + 1)) * pi; am = np.interp(u, np.linspace(0, 1, 9), g.uniform(.75, 1.2, 9)); rows = []
@@ -187,10 +189,10 @@ def do_olive(): # a small olive tree in a basket
 def do_palm(): # a kentia palm
     g = rng(27); st = []; lv = []
     for k in range(11):
-        a = k * 2.4; L = g.uniform(.75, 1.15); el = g.uniform(1.05, 1.38); d = A(np.cos(a) * np.cos(el), np.sin(el), np.sin(a) * np.cos(el)); o = A(np.cos(a), 0, np.sin(a)); p = np.array([o * .02 + [0, .25, 0], o * .05 + d * L * .45 + [0, .25, 0], o * .10 + d * L * .85 + [0, .25, 0], o * (.24 + L * .25) + d * L * 1.03 + [0, .20, 0], o * (.40 + L * .36) + d * L * 1.02 + [0, .06, 0]]); st.append(tube(p, [.008, .006, .005, .0035, .0014], 6, cap=False)); c = smooth(p, 9); n = len(c)
+        a = k * 2.4; L = g.uniform(.50, .74); el = g.uniform(1.05, 1.38); d = A(np.cos(a) * np.cos(el), np.sin(el), np.sin(a) * np.cos(el)); o = A(np.cos(a), 0, np.sin(a)); p = np.array([o * .02 + [0, .25, 0], o * .05 + d * L * .45 + [0, .25, 0], o * .10 + d * L * .85 + [0, .25, 0], o * (.24 + L * .25) + d * L * 1.03 + [0, .20, 0], o * (.40 + L * .36) + d * L * 1.02 + [0, .06, 0]]); st.append(tube(p, [.008, .006, .005, .0035, .0014], 6, cap=False)); c = smooth(p, 9); n = len(c)
         for i in range(int(n * .44), n): 
-            t = c[min(i + 1, n - 1)] - c[max(i - 1, 0)]; t /= np.linalg.norm(t); sd = np.cross(t, [0, 1, 0]); sd /= np.linalg.norm(sd) + 1e-6; q = (i / n - .44) / .56; l = .30 * np.sin(np.clip(q * .9 + .12, 0, 1) * pi) ** .6 + .05
-            for s in (1, -1): f = g.uniform(.85, 1.15); lv.append(aim(leaf(l, .026, .75, .25, 5, 1, c0=(.20 * f, .33 * f, .13 * f), c1=(.34 * f, .48 * f, .20 * f)), c[i], t * .85 + sd * s * .8 + A(0, .12, 0), s * .5))
+            t = c[min(i + 1, n - 1)] - c[max(i - 1, 0)]; t /= np.linalg.norm(t); sd = np.cross(t, [0, 1, 0]); sd /= np.linalg.norm(sd) + 1e-6; q = (i / n - .44) / .56; l = .20 * np.sin(np.clip(q * .9 + .12, 0, 1) * pi) ** .6 + .035
+            for s in (1, -1): f = g.uniform(.85, 1.15); lv.append(aim(leaf(l, .019, .75, .25, 5, 1, c0=(.20 * f, .33 * f, .13 * f), c1=(.34 * f, .48 * f, .20 * f)), c[i], t * .85 + sd * s * .8 + A(0, .12, 0), s * .5))
     return {'parts': {'bark': join(st), 'leaf': join(lv), 'ceramic': pot_(.175, .30, 1), 'soil': soil(.14, .262)}, 'box': [[0, .15, 0, .14, .15, .14], [0, 1.05, 0, .26, .30, .26]]}
 def do_fern(): # a full little fern for a table or shelf
     g = rng(37); lv = []; st = []

@@ -1,0 +1,13 @@
+/* Everything is drawn on two canvases: the room, and the buttons over it. */
+@font-face { font-family: 'Fraunces'; font-weight: 400; font-display: swap; src: url(../fonts/fraunces-latin-400-normal.woff2) format('woff2') }
+@font-face { font-family: 'Fraunces'; font-weight: 500; font-display: swap; src: url(../fonts/fraunces-latin-500-normal.woff2) format('woff2') }
+@font-face { font-family: 'Fraunces'; font-weight: 600; font-display: swap; src: url(../fonts/fraunces-latin-600-normal.woff2) format('woff2') }
+@font-face { font-family: 'Figtree'; font-weight: 500; font-display: swap; src: url(../fonts/figtree-latin-500-normal.woff2) format('woff2') }
+@font-face { font-family: 'Figtree'; font-weight: 600; font-display: swap; src: url(../fonts/figtree-latin-600-normal.woff2) format('woff2') }
+@font-face { font-family: 'Figtree'; font-weight: 700; font-display: swap; src: url(../fonts/figtree-latin-700-normal.woff2) format('woff2') }
+:root { color-scheme: light; --sl: env(safe-area-inset-left, 0px); --sr: env(safe-area-inset-right, 0px); --st: env(safe-area-inset-top, 0px); --sb: env(safe-area-inset-bottom, 0px) }
+* { box-sizing: border-box }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #f4efe4; color: #24403f; font: 500 17px Figtree, system-ui, sans-serif; overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent }
+#view, #hud { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none }
+#probe { position: fixed; visibility: hidden; pointer-events: none; padding: var(--st) var(--sr) var(--sb) var(--sl) }
+#oops { position: fixed; inset: auto 24px 24px; margin: 0; padding: 16px 20px; border-radius: 16px; background: #fbf9f4; color: #24403f; box-shadow: 0 6px 26px rgba(28, 44, 42, .26) }

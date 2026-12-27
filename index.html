@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Room to Bloom</title>
+<meta name="claude:search" content="Room to Bloom is a calm interior design game. Meet a client, hold paint, fabric, tile and floor samples on her real wall, place furniture, rugs, art and lamps by hand, see the room by day and by evening, then show her the before and after. Played sitting down on a phone, a computer or a controller, or in a VR headset. No timer and no way to lose, plus a free room of your own. Interior design game, decorating, home design, WebXR.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="description" content="Your own design studio. Every house is a client. Hold samples on the wall, place furniture by hand, and show the room when it is ready.">
+<meta name="theme-color" content="#f4efe4">
+<meta property="og:title" content="Room to Bloom"><meta property="og:description" content="Your own design studio. Every house is a client."><meta property="og:type" content="website"><meta property="og:url" content="https://blockstar21.github.io/room-to-bloom/"><meta property="og:image" content="https://blockstar21.github.io/room-to-bloom/icons/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="A sunlit cottage living room by the sea, with the Room to Bloom title"><meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/favicon.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Room to Bloom"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="stylesheet" href="css/style.css">
+<link rel="modulepreload" href="lib/three.module.min.js"><link rel="modulepreload" href="lib/three.core.min.js">
+<script type="module">import('./game-accounts/home-screen.js').catch(() => {})</script>
+</head>
+<body>
+<canvas id="view" aria-hidden="true"></canvas>
+<canvas id="hud" tabindex="0" aria-label="Room to Bloom, the game. Menus and buttons."></canvas>
+<i id="probe"></i>
+<p id="oops" role="alert" hidden></p>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
