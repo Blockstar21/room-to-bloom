@@ -1,6 +1,6 @@
 // Light that really bounces. The room is a box with openings, the furniture is a list of soft solid boxes, and every point on the walls, floor and ceiling (and in the air) gathers light from the sky outside, the lamps, and what bounces off everything else. It runs a little every frame, so moving a lamp or painting a wall changes the light of the whole room.
 import { T } from './geo.js'; import { FACE_GLSL, SKY_GLSL } from './light.glsl.js';
-const NB = 96, NW = 8, NL = 8;
+const NB = 96, NW = 12, NL = 8;
 export class GI {
   constructor(R, q = {}) { this.R = R; this.ts = q.tile || 128; this.g = q.grid || [18, 9, 16]; this.per = q.per || 2; const F = { type: T.HalfFloatType, format: T.RGBAFormat, minFilter: T.LinearFilter, magFilter: T.LinearFilter, depthBuffer: false, generateMipmaps: false }; const mk = (w, h) => new T.WebGLRenderTarget(w, h, F); const [gx, gy, gz] = this.g; this.L = [mk(this.ts * 3, this.ts * 2), mk(this.ts * 3, this.ts * 2)]; this.V = [mk(gx * gy, gz * 8), mk(gx * gy, gz * 8)]; this.show = mk(this.ts * 3, this.ts * 2);
     this.boxT = new T.DataTexture(this.boxD = new Float32Array(NB * 4 * 4), NB, 4, T.RGBAFormat, T.FloatType); this.boxT.minFilter = this.boxT.magFilter = T.NearestFilter; this.n = 0; this.frame = 0;
@@ -19,15 +19,17 @@ vec2 seq(float i){return fract(vec2(.5)+i*vec2(.7548776662,.5698402910));}
 // how far to the nearest solid along a ray. Boxes we are already inside do not count
 float solid(vec3 o,vec3 d,float far,out int id,out vec3 nn){float t=far;id=-1;nn=vec3(0.);for(int i=0;i<uNB;i++){vec4 c=texelFetch(uBox,ivec2(i,0),0),h=texelFetch(uBox,ivec2(i,1),0);vec3 p=o-c.xyz,q=vec3(p.x*c.w-p.z*h.w,p.y,p.x*h.w+p.z*c.w),r=vec3(d.x*c.w-d.z*h.w,d.y,d.x*h.w+d.z*c.w);r=mix(r,vec3(1e-6),lessThan(abs(r),vec3(1e-6)));vec3 iv=1./r,a=(-h.xyz-q)*iv,b=(h.xyz-q)*iv,lo=min(a,b),hi=max(a,b);float n=max(max(lo.x,lo.y),lo.z),f=min(min(hi.x,hi.y),hi.z);if(n>0.&&n<f&&n<t){t=n;id=i;vec3 s=-sign(r)*step(lo.yzx,lo.xyz)*step(lo.zxy,lo.xyz);nn=vec3(s.x*c.w+s.z*h.w,s.y,-s.x*h.w+s.z*c.w);}}return t;}
 bool clear(vec3 o,vec3 d,float far){int i;vec3 n;return solid(o,d,far,i,n)>=far-1e-4;}
-float opening(int f,vec2 uv){for(int i=0;i<uNW;i++)if(int(uWinF[i].x)==f&&uv.x>uWin[i].x&&uv.x<uWin[i].z&&uv.y>uWin[i].y&&uv.y<uWin[i].w)return uWinF[i].y;return 0.;}
-vec3 sunAt(vec3 p,vec3 n){float c=dot(n,uSun);if(c<=0.||uSunC.x<=0.)return vec3(0.);vec2 uv;int f;float t=wall(p,uSun,f,uv);float o=opening(f,uv);if(o<=0.||!clear(p+n*.004,uSun,t))return vec3(0.);return uSunC*c*min(o,.85);}
+// a window: uWin is its middle and how open it is, uWinF which way it faces and half its width and height
+vec3 winP(int i,vec2 r){int f=int(uWinF[i].x);vec2 q=r*uWinF[i].yz;return uWin[i].xyz+(f<2?vec3(q.x,0.,q.y):f<4?vec3(q.x,q.y,0.):vec3(0.,q.y,q.x));}
+float opening(vec3 p,vec3 n){for(int i=0;i<uNW;i++){int f=int(uWinF[i].x);if(dot(faceN(f),n)<.9)continue;vec3 q=abs(p-uWin[i].xyz);vec2 h=uWinF[i].yz;if(f<2?(q.y<.03&&q.x<h.x&&q.z<h.y):f<4?(q.z<.03&&q.x<h.x&&q.y<h.y):(q.x<.03&&q.z<h.x&&q.y<h.y))return uWin[i].w;}return 0.;}
+vec3 sunAt(vec3 p,vec3 n){float c=dot(n,uSun);if(c<=0.||uSunC.x<=0.)return vec3(0.);for(int i=0;i<uNW;i++){int f=int(uWinF[i].x);vec3 wn=faceN(f);float k=dot(uSun,wn);if(k>-1e-4)continue;float t=dot(uWin[i].xyz-p,wn)/k;if(t<.01)continue;vec3 q=abs(p+uSun*t-uWin[i].xyz);vec2 h=uWinF[i].yz;if(f<2?(q.x<h.x&&q.z<h.y):f<4?(q.x<h.x&&q.y<h.y):(q.z<h.x&&q.y<h.y)){if(clear(p+n*.004,uSun,t-.012))return uSunC*c*min(uWin[i].w,.85);}}return vec3(0.);}
 vec3 airE(vec3 p,vec3 n){vec3 g=clamp(p/uDim+vec3(.5,0.,.5),0.,1.)*uG-.5;g=clamp(g,vec3(0.),uG-1.);float y0=floor(g.y),fy=g.y-y0;vec3 n2=n*n,o=vec3(0.);for(int a=0;a<3;a++){float bl=float(a)*2.+(n[a]>0.?0.:1.);for(int k=0;k<2;k++){float yy=min(y0+float(k),uG.y-1.);vec2 uv=vec2((yy*uG.x+clamp(g.x+.5,.5,uG.x-.5))/(uG.x*uG.y),(bl*uG.z+clamp(g.z+.5,.5,uG.z-.5))/(uG.z*8.));o+=texture(tV,uv).rgb*n2[a]*(k==0?1.-fy:fy);}}return o;}
 vec3 gather(vec3 P,vec3 N,float i,float j,bool lampsToo){vec3 E=vec3(0.);
- for(int w=0;w<uNW;w++){int f=int(uWinF[w].x);vec2 r=fract(seq(i+float(w)*17.)+j*vec2(.37,.61)*.35),uv=mix(uWin[w].xy,uWin[w].zw,r);vec3 q=facePos(f,uv),wn=faceN(f),d=q-P;float l2=dot(d,d),l=sqrt(l2);d/=l;float c=dot(N,d),cw=-dot(wn,d);if(c>0.&&cw>0.){vec2 sz=(uWin[w].zw-uWin[w].xy)*faceSize(f);if(clear(P+N*.004,d,l-.01))E+=skyL(d)*uWinF[w].y*c*cw*sz.x*sz.y/(l2+.04)/3.14159;}}
+ for(int w=0;w<uNW;w++){int f=int(uWinF[w].x);vec2 r=fract(seq(i+float(w)*17.)+j*vec2(.37,.61)*.35),wn_=r*2.-1.;vec3 q=winP(w,wn_),wn=faceN(f),d=q-P;float l2=dot(d,d),l=sqrt(l2);d/=l;float c=dot(N,d),cw=-dot(wn,d);if(c>0.&&cw>0.){if(clear(P+N*.004,d,l-.01))E+=skyL(d)*uWin[w].w*c*cw*4.*uWinF[w].y*uWinF[w].z/(l2+.04)/3.14159;}}
  if(lampsToo)for(int k=0;k<uNL;k++){float a=6.2832*fract(i*.61803+j),b=fract(i*.7548+j*1.7)-.5;vec4 lp=uLampP[k];vec3 q=lp.xyz+vec3(cos(a)*lp.w*.55,b*lp.w*.8,sin(a)*lp.w*.55),d=q-P;float l2=dot(d,d),l=sqrt(l2);d/=l;float c=dot(N,d);if(c>0.&&clear(P+N*.004,d,max(l-lp.w*.75,.001)))E+=uLampC[k].rgb*lampShape(uLampC[k].w,-d)*c/(l2+lp.w*lp.w*.5);}
  vec2 r=fract(seq(i*1.+3.)+vec2(j,fract(j*7.31)));float ph=6.2832*r.x,sr=sqrt(r.y);vec3 t=abs(N.y)>.9?vec3(1.,0.,0.):vec3(0.,1.,0.),X=normalize(cross(t,N)),Y=cross(N,X),D=normalize(X*cos(ph)*sr+Y*sin(ph)*sr+N*sqrt(1.-r.y));int f;vec2 uv;float far=wall(P,D,f,uv);int id;vec3 bn;float hit=solid(P+N*.004,D,far,id,bn);
- if(id>=0){vec3 hp=P+D*hit;E+=texelFetch(uBox,ivec2(id,2),0).rgb*(airE(hp+bn*.05,bn)+sunAt(hp,bn));}
- else if(opening(f,uv)<=0.){vec3 al=uAlb[f],hp=facePos(f,uv);al=mix(al,vec3(dot(al,vec3(.3,.55,.15))),uGrey);E+=al*(texture(tL,atlas(f,uv,uTS)).rgb+sunAt(hp,faceN(f)));}
+ if(id>=0){vec3 hp=P+D*hit;if(opening(hp,bn)<=0.)E+=texelFetch(uBox,ivec2(id,2),0).rgb*(airE(hp+bn*.05,bn)+sunAt(hp,bn));}
+ else if(opening(P+D*far,faceN(f))<=0.){vec3 al=uAlb[f],hp=facePos(f,uv);al=mix(al,vec3(dot(al,vec3(.3,.55,.15))),uGrey);E+=al*(texture(tL,atlas(f,uv,uTS)).rgb+sunAt(hp,faceN(f)));}
  return E;}
 void main(){vec3 P,N;vec2 fc=gl_FragCoord.xy;vec4 old;bool lamps=true;
 #ifdef ROOM
