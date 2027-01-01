@@ -6,7 +6,7 @@ There is also a whole house with no client and no budget: entry, living room, di
 
 The layout can change too. On the floor plan, walls move or come out, rooms are divided or made one, and doors, windows, cabinets, tubs and the fireplace go where you drag them. There is undo, and a way back to the original layout.
 
-Plays on a phone (upright or sideways), a computer, a controller, and in a VR headset, sitting down, with nothing but pointing and grabbing.
+Plays on a phone (upright or sideways), a computer, a controller, and in a VR headset (the original Quest starts with a lighter picture, Quest 2 and 3 with the full one), sitting down, with nothing but pointing and grabbing.
 
 Open `index.html` from any web server. There is no build step. `NOTES.md` has the details.
 
